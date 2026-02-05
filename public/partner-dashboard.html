@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuelDelivery - Delivery Partner Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Partner Dashboard Specific Styles */
+    .dashboard-container {
+      display: flex;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .dashboard-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+    }
+
+    .dashboard-panel.left-panel {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .dashboard-panel.right-panel {
+      background: white;
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .dashboard-content {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .dashboard-header h2 {
+      font-size: 24px;
+      color: #333;
+      margin: 0;
+    }
+
+    .dashboard-header .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dashboard-header button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.3s;
+    }
+
+    .dashboard-header button:hover {
+      background: #764ba2;
+    }
+
+    .dashboard-section {
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-card h4 {
+      font-size: 12px;
+      opacity: 0.9;
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+    }
+
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+
+    .status-badge.online {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-badge.offline {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .order-item {
+      background: #f8f9fa;
+      border-left: 4px solid #667eea;
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .order-item:hover {
+      background: #e9ecef;
+      transform: translateX(4px);
+    }
+
+    .order-item.active {
+      background: #e7f3ff;
+      border-left-color: #667eea;
+    }
+
+    .order-item h4 {
+      margin: 0 0 5px 0;
+      font-size: 14px;
+      color: #333;
+    }
+
+    .order-item p {
+      margin: 3px 0;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-accept {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+    }
+
+    .btn-accept:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-decline {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-decline:hover {
+      background: #e0e0e0;
+    }
+
+    .toggle-online {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .toggle-online:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .dashboard-panel {
+        padding: 30px;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-container {
+        flex-direction: column;
+      }
+
+      .dashboard-panel {
+        min-height: auto;
+        padding: 20px;
+      }
+
+      .dashboard-panel.left-panel {
+        display: none;
+      }
+
+      .dashboard-panel.right-panel {
+        box-shadow: none;
+      }
+
+      .dashboard-content {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Left Panel - Welcome Section -->
+    <div class="dashboard-panel left-panel">
+      <div class="content">
+        <h1>Welcome, Partner 👋</h1>
+        <p>Manage your deliveries and earnings</p>
+        <div class="features">
+          <div class="feature">
+            <span class="icon">🚴</span>
+            <span>Quick deliveries</span>
+          </div>
+          <div class="feature">
+            <span class="icon">💰</span>
+            <span>Earn more</span>
+          </div>
+          <div class="feature">
+            <span class="icon">⭐</span>
+            <span>Build reputation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Dashboard Content -->
+    <div class="dashboard-panel right-panel">
+      <div class="dashboard-content">
+        <!-- Header -->
+        <div class="dashboard-header">
+          <h2>Dashboard</h2>
+          <div class="header-actions">
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="dashboard-section">
+          <div class="section-title">📊 Your Performance</div>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <h4>Today's Earnings</h4>
+              <p class="value">₹<span id="todayEarnings">0</span></p>
+            </div>
+            <div class="stat-card">
+              <h4>Deliveries</h4>
+              <p class="value"><span id="todayDeliveries">0</span></p>
+            </div>
+            <div class="stat-card">
+              <h4>Rating</h4>
+              <p class="value"><span id="partnerRating">4.8</span> ⭐</p>
+            </div>
+            <div class="stat-card">
+              <h4>Total Earnings</h4>
+              <p class="value">₹<span id="totalEarnings">0</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Section -->
+        <div class="dashboard-section">
+          <div class="section-title">🟢 Status</div>
+          <span class="status-badge online" id="statusBadge">ONLINE</span>
+          <button class="toggle-online" id="toggleOnlineBtn">Go Offline</button>
+        </div>
+
+        <!-- Active Orders Section -->
+        <div class="dashboard-section">
+          <div class="section-title">📦 Active Orders</div>
+          <div class="orders-list" id="ordersList">
+            <div class="order-item active">
+              <h4>Order #ORD-001</h4>
+              <p>📍 From: Shell Petrol Pump</p>
+              <p>📍 To: Sector 5, Gurugram</p>
+              <p>⏱️ Distance: 2.3 km</p>
+              <div class="action-buttons">
+                <button class="btn-action btn-accept">Accept</button>
+                <button class="btn-action btn-decline">Decline</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="action-buttons" style="margin-top: 30px;">
+          <button class="btn-action" style="background: #667eea; color: white;">View Orders</button>
+          <button class="btn-action" style="background: #667eea; color: white;">Support</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:8000/api';
+    const SOCKET_URL = 'http://localhost:8000';
+
+    // Check authentication
+    function checkAuth() {
+      const token = localStorage.getItem('accessToken');
+      const role = localStorage.getItem('userRole');
+      
+      if (!token || role !== 'partner') {
+        window.location.href = '/auth.html';
+      }
+    }
+
+    // Initialize Dashboard
+    function initPartnerDashboard() {
+      checkAuth();
+      loadPartnerStats();
+      setupEventListeners();
+    }
+
+    // Load Partner Statistics
+    async function loadPartnerStats() {
+      try {
+        const token = localStorage.getItem('accessToken');
+        const response = await fetch(`${API_URL}/users/partner-stats`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          document.getElementById('todayEarnings').textContent = data.todayEarnings || 0;
+          document.getElementById('todayDeliveries').textContent = data.todayDeliveries || 0;
+          document.getElementById('partnerRating').textContent = (data.rating || 4.8).toFixed(1);
+          document.getElementById('totalEarnings').textContent = data.totalEarnings || 0;
+        }
+      } catch (error) {
+        console.error('Error loading partner stats:', error);
+      }
+    }
+
+    // Setup Event Listeners
+    function setupEventListeners() {
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('toggleOnlineBtn').addEventListener('click', toggleOnlineStatus);
+    }
+
+    // Toggle Online Status
+    async function toggleOnlineStatus() {
+      try {
+        const token = localStorage.getItem('accessToken');
+        const btn = document.getElementById('toggleOnlineBtn');
+        const isOnline = btn.textContent.includes('Go Offline');
+
+        const response = await fetch(`${API_URL}/users/toggle-online`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ isOnline: !isOnline })
+        });
+
+        if (response.ok) {
+          const badge = document.getElementById('statusBadge');
+          if (isOnline) {
+            badge.textContent = 'OFFLINE';
+            badge.classList.remove('online');
+            badge.classList.add('offline');
+            btn.textContent = 'Go Online';
+          } else {
+            badge.textContent = 'ONLINE';
+            badge.classList.remove('offline');
+            badge.classList.add('online');
+            btn.textContent = 'Go Offline';
+          }
+        }
+      } catch (error) {
+        console.error('Error toggling online status:', error);
+      }
+    }
+
+    // Logout
+    function logout() {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('userRole');
+      window.location.href = '/auth.html';
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', initPartnerDashboard);
+  </script>
+</body>
+</html>

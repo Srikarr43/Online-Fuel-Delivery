@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuelDelivery - Bunk Owner Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Owner Dashboard Specific Styles */
+    .dashboard-container {
+      display: flex;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .dashboard-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+    }
+
+    .dashboard-panel.left-panel {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .dashboard-panel.right-panel {
+      background: white;
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    .dashboard-content {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .dashboard-header h2 {
+      font-size: 24px;
+      color: #333;
+      margin: 0;
+    }
+
+    .dashboard-header .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .dashboard-header button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.3s;
+    }
+
+    .dashboard-header button:hover {
+      background: #764ba2;
+    }
+
+    .dashboard-section {
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-card h4 {
+      font-size: 12px;
+      opacity: 0.9;
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
+    }
+
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+
+    .status-badge.online {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-badge.offline {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .fuel-inventory {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .fuel-item {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+
+    .fuel-item h4 {
+      margin: 0 0 10px 0;
+      color: #333;
+    }
+
+    .fuel-item-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .fuel-item-row .label {
+      font-weight: 500;
+    }
+
+    .fuel-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .fuel-controls input {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .fuel-controls button {
+      padding: 8px 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .fuel-controls button:hover {
+      background: #764ba2;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .toggle-open {
+      width: 100%;
+      padding: 12px;
+      margin-top: 20px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    .toggle-open.closed {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .toggle-open:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .orders-summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .summary-item {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .summary-item h4 {
+      margin: 0;
+      font-size: 12px;
+      color: #666;
+      text-transform: uppercase;
+    }
+
+    .summary-item .value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #333;
+      margin-top: 5px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .dashboard-panel {
+        padding: 30px;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-container {
+        flex-direction: column;
+      }
+
+      .dashboard-panel {
+        min-height: auto;
+        padding: 20px;
+      }
+
+      .dashboard-panel.left-panel {
+        display: none;
+      }
+
+      .dashboard-panel.right-panel {
+        box-shadow: none;
+      }
+
+      .dashboard-content {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Left Panel - Welcome Section -->
+    <div class="dashboard-panel left-panel">
+      <div class="content">
+        <h1>Welcome, Owner ⛽</h1>
+        <p>Manage your fuel bunk efficiently</p>
+        <div class="features">
+          <div class="feature">
+            <span class="icon">📊</span>
+            <span>Track inventory</span>
+          </div>
+          <div class="feature">
+            <span class="icon">💹</span>
+            <span>Boost revenue</span>
+          </div>
+          <div class="feature">
+            <span class="icon">🎯</span>
+            <span>Real-time orders</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel - Dashboard Content -->
+    <div class="dashboard-panel right-panel">
+      <div class="dashboard-content">
+        <!-- Header -->
+        <div class="dashboard-header">
+          <h2>Dashboard</h2>
+          <div class="header-actions">
+            <button id="logoutBtn">Logout</button>
+          </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="dashboard-section">
+          <div class="section-title">📊 Today's Performance</div>
+          <div class="stat-grid">
+            <div class="stat-card">
+              <h4>Revenue</h4>
+              <p class="value">₹<span id="todayRevenue">0</span></p>
+            </div>
+            <div class="stat-card">
+              <h4>Orders</h4>
+              <p class="value"><span id="todayOrders">0</span></p>
+            </div>
+            <div class="stat-card">
+              <h4>Rating</h4>
+              <p class="value"><span id="bunkRating">4.9</span> ⭐</p>
+            </div>
+            <div class="stat-card">
+              <h4>Deliveries</h4>
+              <p class="value"><span id="totalDeliveries">0</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Section -->
+        <div class="dashboard-section">
+          <div class="section-title">🟢 Bunk Status</div>
+          <span class="status-badge online" id="statusBadge">OPEN</span>
+          <button class="toggle-open" id="toggleOpenBtn">Close Bunk</button>
+        </div>
+
+        <!-- Fuel Inventory Section -->
+        <div class="dashboard-section">
+          <div class="section-title">⛽ Fuel Inventory</div>
+          <div class="fuel-inventory">
+            <div class="fuel-item">
+              <h4>Petrol (95 Octane)</h4>
+              <div class="fuel-item-row">
+                <span class="label">Stock:</span>
+                <span><span id="petrolStock">5000</span> Liters</span>
+              </div>
+              <div class="fuel-item-row">
+                <span class="label">Price:</span>
+                <span>₹<span id="petrolPrice">100</span>/L</span>
+              </div>
+              <div class="fuel-controls">
+                <input type="number" id="petrolStockInput" placeholder="New stock" min="0">
+                <input type="number" id="petrolPriceInput" placeholder="New price" min="0" step="0.50">
+                <button onclick="updateFuelStock('petrol')">Update</button>
+              </div>
+            </div>
+
+            <div class="fuel-item">
+              <h4>Diesel</h4>
+              <div class="fuel-item-row">
+                <span class="label">Stock:</span>
+                <span><span id="dieselStock">4500</span> Liters</span>
+              </div>
+              <div class="fuel-item-row">
+                <span class="label">Price:</span>
+                <span>₹<span id="dieselPrice">95</span>/L</span>
+              </div>
+              <div class="fuel-controls">
+                <input type="number" id="dieselStockInput" placeholder="New stock" min="0">
+                <input type="number" id="dieselPriceInput" placeholder="New price" min="0" step="0.50">
+                <button onclick="updateFuelStock('diesel')">Update</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orders Summary -->
+        <div class="dashboard-section">
+          <div class="section-title">📦 Orders</div>
+          <div class="orders-summary">
+            <div class="summary-item">
+              <h4>Pending</h4>
+              <p class="value"><span id="pendingOrders">0</span></p>
+            </div>
+            <div class="summary-item">
+              <h4>Completed</h4>
+              <p class="value"><span id="completedOrders">0</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="action-buttons">
+          <button class="btn-action">View Orders</button>
+          <button class="btn-action">Support</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:8000/api';
+    const SOCKET_URL = 'http://localhost:8000';
+
+    // Check authentication
+    function checkAuth() {
+      const token = localStorage.getItem('accessToken');
+      const role = localStorage.getItem('userRole');
+      
+      if (!token || role !== 'bunk_owner') {
+        window.location.href = '/auth.html';
+      }
+    }
+
+    // Initialize Dashboard
+    function initOwnerDashboard() {
+      checkAuth();
+      loadBunkStats();
+      setupEventListeners();
+    }
+
+    // Load Bunk Statistics
+    async function loadBunkStats() {
+      try {
+        const token = localStorage.getItem('accessToken');
+        const response = await fetch(`${API_URL}/bunks/my-stats`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          document.getElementById('todayRevenue').textContent = data.todayRevenue || 0;
+          document.getElementById('todayOrders').textContent = data.todayOrders || 0;
+          document.getElementById('bunkRating').textContent = (data.rating || 4.9).toFixed(1);
+          document.getElementById('totalDeliveries').textContent = data.totalDeliveries || 0;
+          document.getElementById('petrolStock').textContent = data.petrolStock || 5000;
+          document.getElementById('petrolPrice').textContent = data.petrolPrice || 100;
+          document.getElementById('dieselStock').textContent = data.dieselStock || 4500;
+          document.getElementById('dieselPrice').textContent = data.dieselPrice || 95;
+          document.getElementById('pendingOrders').textContent = data.pendingOrders || 0;
+          document.getElementById('completedOrders').textContent = data.completedOrders || 0;
+        }
+      } catch (error) {
+        console.error('Error loading bunk stats:', error);
+      }
+    }
+
+    // Setup Event Listeners
+    function setupEventListeners() {
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('toggleOpenBtn').addEventListener('click', toggleBunkStatus);
+    }
+
+    // Update Fuel Stock
+    async function updateFuelStock(fuelType) {
+      try {
+        const token = localStorage.getItem('accessToken');
+        const stockInput = document.getElementById(`${fuelType}StockInput`);
+        const priceInput = document.getElementById(`${fuelType}PriceInput`);
+
+        if (!stockInput.value && !priceInput.value) {
+          alert('Please enter stock or price');
+          return;
+        }
+
+        const response = await fetch(`${API_URL}/bunks/update-fuel`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            fuelType,
+            quantity: stockInput.value ? parseInt(stockInput.value) : undefined,
+            price: priceInput.value ? parseFloat(priceInput.value) : undefined
+          })
+        });
+
+        if (response.ok) {
+          alert('Fuel stock updated successfully!');
+          stockInput.value = '';
+          priceInput.value = '';
+          loadBunkStats();
+        }
+      } catch (error) {
+        console.error('Error updating fuel stock:', error);
+      }
+    }
+
+    // Toggle Bunk Status
+    async function toggleBunkStatus() {
+      try {
+        const token = localStorage.getItem('accessToken');
+        const btn = document.getElementById('toggleOpenBtn');
+        const isOpen = btn.textContent.includes('Close');
+
+        const response = await fetch(`${API_URL}/bunks/toggle-status`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ isOpen: !isOpen })
+        });
+
+        if (response.ok) {
+          const badge = document.getElementById('statusBadge');
+          if (isOpen) {
+            badge.textContent = 'CLOSED';
+            badge.classList.remove('online');
+            badge.classList.add('offline');
+            btn.textContent = 'Open Bunk';
+            btn.classList.add('closed');
+          } else {
+            badge.textContent = 'OPEN';
+            badge.classList.remove('offline');
+            badge.classList.add('online');
+            btn.textContent = 'Close Bunk';
+            btn.classList.remove('closed');
+          }
+        }
+      } catch (error) {
+        console.error('Error toggling bunk status:', error);
+      }
+    }
+
+    // Logout
+    function logout() {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('userRole');
+      window.location.href = '/auth.html';
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', initOwnerDashboard);
+  </script>
+</body>
+</html>

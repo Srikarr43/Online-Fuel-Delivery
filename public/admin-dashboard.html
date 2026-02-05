@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuelDelivery - Admin Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header class="header">
+      <h1>🔐 Admin Dashboard</h1>
+      <div class="header-right">
+        <button class="btn-logout" id="logoutBtn">🚪 Logout</button>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="container">
+        <!-- System Stats Section -->
+        <section class="stats-section">
+          <div class="stat-card">
+            <h3>Total Users</h3>
+            <p class="stat-value" id="totalUsers">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Active Orders</h3>
+            <p class="stat-value" id="activeOrders">0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Total Revenue</h3>
+            <p class="stat-value" id="totalRevenue">₹0</p>
+          </div>
+          <div class="stat-card">
+            <h3>Platform Fee Collected</h3>
+            <p class="stat-value" id="platformFee">₹0</p>
+          </div>
+        </section>
+
+        <!-- User Management -->
+        <section class="users-section">
+          <h2>User Management</h2>
+          <div class="controls">
+            <select id="userRoleFilter">
+              <option value="">All Users</option>
+              <option value="customer">Customers</option>
+              <option value="partner">Delivery Partners</option>
+              <option value="bunk_owner">Bunk Owners</option>
+            </select>
+            <input type="text" placeholder="Search users...">
+          </div>
+          <div class="users-list" id="usersList">
+            <p class="placeholder">Loading users...</p>
+          </div>
+        </section>
+
+        <!-- Analytics -->
+        <section class="analytics-section">
+          <h2>Analytics</h2>
+          <div class="analytics-grid">
+            <div class="chart-container">
+              <h3>Orders by Status</h3>
+              <!-- Chart placeholder -->
+            </div>
+            <div class="chart-container">
+              <h3>Revenue Trend</h3>
+              <!-- Chart placeholder -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script>
+    const API_URL = 'http://localhost:8000/api';
+    
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('accessToken');
+      window.location.href = '/auth.html';
+    });
+
+    // TODO: Implement admin dashboard features
+    // - System monitoring
+    // - User management
+    // - Order management
+    // - Revenue analytics
+    // - Dispute resolution
+    // - System settings
+  </script>
+</body>
+</html>

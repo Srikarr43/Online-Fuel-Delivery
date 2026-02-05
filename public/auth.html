@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuelDelivery - On-Demand Fuel Delivery</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Left Panel -->
+    <div class="panel left-panel">
+      <div class="content">
+        <h1>Welcome to FuelDelivery</h1>
+        <p>Get fuel delivered to your doorstep in minutes</p>
+        <div class="features">
+          <div class="feature">
+            <span class="icon">🚗</span>
+            <span>Real-time tracking</span>
+          </div>
+          <div class="feature">
+            <span class="icon">⚡</span>
+            <span>Fast delivery</span>
+          </div>
+          <div class="feature">
+            <span class="icon">💳</span>
+            <span>Secure payment</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="panel right-panel">
+      <!-- Login Form -->
+      <form class="form login-form active" id="loginForm">
+        <h2>Login</h2>
+        
+        <div class="input-group">
+          <input 
+            type="email" 
+            id="loginEmail" 
+            placeholder="Email address" 
+            required
+          >
+        </div>
+
+        <div class="input-group">
+          <input 
+            type="password" 
+            id="loginPassword" 
+            placeholder="Password" 
+            required
+          >
+        </div>
+
+        <div class="remember-forgot">
+          <label>
+            <input type="checkbox"> Remember me
+          </label>
+          <a href="#" class="forgot-link" id="forgotPasswordLink">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-login">Login</button>
+
+        <p class="form-switch">
+          Don't have an account? 
+          <a href="#" id="switchToSignup" onclick="switchForms('signup'); return false;">Sign up</a>
+        </p>
+      </form>
+
+      <!-- Signup Form -->
+      <form class="form signup-form" id="signupForm">
+        <h2>Sign Up</h2>
+
+        <div class="form-row">
+          <div class="input-group">
+            <input 
+              type="text" 
+              id="signupFirstName" 
+              placeholder="First name" 
+              required
+            >
+          </div>
+          <div class="input-group">
+            <input 
+              type="text" 
+              id="signupLastName" 
+              placeholder="Last name"
+            >
+          </div>
+        </div>
+
+        <div class="input-group">
+          <input 
+            type="email" 
+            id="signupEmail" 
+            placeholder="Email address" 
+            required
+          >
+        </div>
+
+        <div class="input-group">
+          <input 
+            type="tel" 
+            id="signupPhone" 
+            placeholder="Phone number (10 digits)" 
+            pattern="[0-9]{10}"
+            required
+          >
+        </div>
+
+        <div class="input-group">
+          <input 
+            type="password" 
+            id="signupPassword" 
+            placeholder="Password (min 6 characters)" 
+            minlength="6"
+            required
+          >
+        </div>
+
+        <div class="input-group">
+          <select id="signupRole" required>
+            <option value="">Select your role</option>
+            <option value="customer">Customer</option>
+            <option value="partner">Delivery Partner</option>
+            <option value="bunk_owner">Petrol Bunk Owner</option>
+          </select>
+        </div>
+
+        <div class="terms">
+          <label>
+            <input type="checkbox" required> I agree to the Terms & Conditions
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-signup">Create Account</button>
+
+        <p class="form-switch">
+          Already have an account? 
+          <a href="#" id="switchToLogin" onclick="switchForms('login'); return false;">Login</a>
+        </p>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form class="form forgot-form" id="forgotForm">
+        <h2>Reset Password</h2>
+
+        <p class="form-subtitle">Enter your email address and we'll send you a link to reset your password.</p>
+
+        <div class="input-group">
+          <input 
+            type="email" 
+            id="forgotEmail" 
+            placeholder="Email address" 
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn btn-forgot">Send Reset Link</button>
+
+        <p class="form-switch">
+          <a href="#" id="backToLogin" onclick="switchForms('login'); return false;">Back to login</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

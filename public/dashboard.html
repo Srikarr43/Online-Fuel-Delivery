@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuelDelivery - Customer Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="dashboard.css">
+  <style>
+    /* Prevent flickering on page load */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      display: none;
+    }
+
+    body.auth-checked {
+      display: block;
+    }
+
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    body:not(.auth-checked) .loading-overlay {
+      display: flex;
+      opacity: 1;
+    }
+
+    .loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      color: white;
+      margin-left: 20px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading overlay to prevent flickering -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Loading Dashboard...</div>
+  </div>
+
+  <div class="dashboard">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1>⛽ FuelDelivery</h1>
+      </div>
+      <div class="header-center">
+        <input type="text" class="search-location" placeholder="Enter delivery location...">
+      </div>
+      <div class="header-right">
+        <button class="btn-wallet">
+          💳 Wallet: ₹<span id="walletBalance">0</span>
+        </button>
+        <button class="btn-menu" id="menuBtn">☰</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Map Container -->
+      <div class="map-container">
+        <div id="map"></div>
+        
+        <!-- Current Location Button -->
+        <button class="btn-locate" id="locateBtn" title="Use current location">
+          📍
+        </button>
+
+        <!-- Emergency Mode -->
+        <button class="btn-emergency" id="emergencyBtn" title="Emergency fuel delivery">
+          🚨 Emergency
+        </button>
+      </div>
+
+      <!-- Bunks Sidebar -->
+      <aside class="bunks-sidebar">
+        <div class="sidebar-header">
+          <h2>Nearby Bunks</h2>
+          <button class="btn-close-sidebar" id="closeSidebarBtn">✕</button>
+        </div>
+        <div class="bunks-list" id="bunksList">
+          <div class="loading">Loading bunks...</div>
+        </div>
+      </aside>
+
+      <!-- Bunk Details Panel -->
+      <div class="bunk-details-panel" id="bunkDetailsPanel">
+        <div class="panel-content">
+          <button class="btn-close" id="closePanelBtn">✕</button>
+          
+          <div class="bunk-info-section">
+            <h2 id="bunkName">Bunk Name</h2>
+            <p class="bunk-rating">
+              <span id="bunkRating">4.5</span> ⭐ 
+              <span id="bunkDeliveries">(100 deliveries)</span>
+            </p>
+            <p class="bunk-address" id="bunkAddress">Address</p>
+            <p class="bunk-distance">
+              📍 <span id="bunkDistance">0</span> km away
+              <span id="estimatedTime">~10 min</span>
+            </p>
+            <p class="bunk-status">
+              <span class="status-indicator" id="bunkStatus"></span>
+              <span id="bunkStatusText">Online</span>
+            </p>
+          </div>
+
+          <!-- Fuel Selection -->
+          <div class="fuel-section">
+            <h3>Select Fuel</h3>
+            <div class="fuel-options">
+              <label class="fuel-option">
+                <input type="radio" name="fuelType" value="petrol" checked>
+                <span>Petrol</span>
+                <span class="fuel-price" id="petrolPrice">₹0/L</span>
+                <span class="fuel-stock" id="petrolStock">In stock</span>
+              </label>
+              <label class="fuel-option">
+                <input type="radio" name="fuelType" value="diesel">
+                <span>Diesel</span>
+                <span class="fuel-price" id="dieselPrice">₹0/L</span>
+                <span class="fuel-stock" id="dieselStock">In stock</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Quantity Selection -->
+          <div class="quantity-section">
+            <h3>Quantity (Liters)</h3>
+            <div class="quantity-control">
+              <button class="btn-qty" id="qtyMinus">−</button>
+              <input type="number" id="quantity" value="10" min="1" max="100">
+              <button class="btn-qty" id="qtyPlus">+</button>
+            </div>
+          </div>
+
+          <!-- Pricing Breakdown -->
+          <div class="pricing-section">
+            <h3>Price Breakdown</h3>
+            <div class="price-row">
+              <span>Fuel (10L @ ₹0/L)</span>
+              <span id="fuelTotal">₹0</span>
+            </div>
+            <div class="price-row">
+              <span>Delivery Charge</span>
+              <span id="deliveryCharge">₹0</span>
+            </div>
+            <div class="price-row">
+              <span>Platform Fee</span>
+              <span id="platformFee">₹0</span>
+            </div>
+            <div class="price-row emergency-only" id="emergencyChargeRow">
+              <span>Emergency Surcharge (20%)</span>
+              <span id="emergencyCharge">₹0</span>
+            </div>
+            <div class="price-row total">
+              <span>Total Amount</span>
+              <span id="totalAmount">₹0</span>
+            </div>
+          </div>
+
+          <!-- Payment Method -->
+          <div class="payment-section">
+            <h3>Payment Method</h3>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="wallet" checked>
+              <span>💳 Wallet</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="card">
+              <span>💰 Card</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="upi">
+              <span>📱 UPI</span>
+            </label>
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="cash">
+              <span>💵 Cash</span>
+            </label>
+          </div>
+
+          <!-- Order Button -->
+          <button class="btn-order" id="orderBtn">Place Order</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Sidebar -->
+    <aside class="menu-sidebar" id="menuSidebar">
+      <div class="sidebar-header">
+        <h2>Menu</h2>
+        <button class="btn-close-sidebar" id="closeMenuBtn">✕</button>
+      </div>
+      <nav class="menu-nav">
+        <a href="#orders" class="menu-item">📦 My Orders</a>
+        <a href="#wallet" class="menu-item">💳 Wallet</a>
+        <a href="#history" class="menu-item">📜 Order History</a>
+        <a href="#settings" class="menu-item">⚙️ Settings</a>
+        <a href="#help" class="menu-item">❓ Help & Support</a>
+        <hr>
+        <a href="#" class="menu-item logout" id="logoutBtn">🚪 Logout</a>
+      </nav>
+    </aside>
+
+    <!-- Toast Notifications -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <!-- Socket.IO for real-time updates -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <!-- Leaflet Map -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    // Prevent flickering by hiding body until auth is checked
+    function checkAuthAndInit() {
+      const token = localStorage.getItem('accessToken');
+      const role = localStorage.getItem('userRole');
+      
+      if (!token || role !== 'customer') {
+        window.location.href = '/auth.html';
+        return;
+      }
+      
+      // Auth is valid, show page
+      document.body.classList.add('auth-checked');
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      setTimeout(() => {
+        document.getElementById('loadingOverlay').style.display = 'none';
+      }, 300);
+      
+      // Load dashboard script after page is visible
+      const script = document.createElement('script');
+      script.src = 'dashboard.js';
+      document.body.appendChild(script);
+    }
+    
+    // Check auth immediately on page load
+    checkAuthAndInit();
+  </script>
+</body>
+</html>
